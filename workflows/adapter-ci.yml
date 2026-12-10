@@ -1,0 +1,64 @@
+name: Adapter CI (reusable)
+
+# 组织级适配器复用门禁：lint + 离线测试 + 构建。
+# 各适配器仓在 .github/workflows/ci.yml 中调用：
+#   jobs:
+#     ci:
+#       uses: ErisPulse/.github/.github/workflows/adapter-ci.yml@main
+#       with:
+#         package: ErisPulse-DiscordAdapter   # 本仓 PyPI 包名
+#         python-version: "3.13"
+
+on:
+  workflow_call:
+    inputs:
+      package:
+        description: 适配器 PyPI 包名（用于安装本仓与依赖）
+        required: true
+        type: string
+      python-version:
+        description: 主测试 Python 版本
+        required: false
+        type: string
+        default: "3.13"
+      test-path:
+        description: 离线测试目录
+        required: false
+        type: string
+        default: "tests"
+
+permissions:
+  contents: read
+
+jobs:
+  lint-test-build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          python-version: ${{ inputs.python-version }}
+
+      - name: Install framework + adapter + test deps
+        run: |
+          uv venv
+          uv pip install ErisPulse pytest pytest-asyncio ruff build
+          uv pip install -e .
+
+      - name: Ruff
+        run: uv run ruff check .
+
+      - name: Offline tests
+        # 离线门禁：禁止真实网络/读用户 config；真机脚本隔离在 tests/manual 不被采集
+        run: uv run pytest ${{ inputs.test-path }} -q --import-mode=importlib -p no:cacheprovider
+
+      - name: Build
+        run: uv run python -m build
+
+      - name: Upload dist
+        uses: actions/upload-artifact@v4
+        with:
+          name: dist
+          path: dist/

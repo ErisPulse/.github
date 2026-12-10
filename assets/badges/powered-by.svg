@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="182" height="28" viewBox="0 0 182 28" role="img" aria-label="ErisPulse ErisPulse">
+  <title>ErisPulse ErisPulse</title>
+  <linearGradient id="sheen" x2="0" y2="1">
+    <stop offset="0" stop-color="#ffffff" stop-opacity=".12"/>
+    <stop offset="1" stop-color="#000000" stop-opacity=".06"/>
+  </linearGradient>
+  <clipPath id="clip"><rect width="182" height="28" rx="6"/></clipPath>
+  <g clip-path="url(#clip)">
+    <rect width="182" height="28" fill="#FF6B9D"/>
+    <rect x="76" width="106" height="28" fill="#FDF6EE"/>
+    <rect width="182" height="28" fill="url(#sheen)"/>
+  </g>
+  
+  <g fill="#3A4A6B" text-anchor="middle" font-family="Verdana,Geneva,DejaVu Sans,sans-serif" font-size="12" font-weight="700">
+    <text x="38.0" y="18.5">Powered by</text>
+    <text x="129.0" y="18.5">ErisPulse</text>
+  </g>
+</svg>
