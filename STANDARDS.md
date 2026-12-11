@@ -34,13 +34,15 @@
 
 - 测试离线：禁真实网络、禁读用户 config、禁硬编码真实群号/用户 ID/凭据。
 - 修 bug 先有红测试；异常路径与正常路径同等对待。
-- 每个活跃仓库须有 lint + test + build 门禁；适配器复用 `.github/workflows/adapter-ci.yml`。
+- 每个活跃仓库须有 lint + test + build 门禁；适配器复用 `.github/workflows/adapter-ci.yml`（含 MIN_SDK 声明检查 `.github/scripts/check_min_sdk.py`）。
 - 核心门禁：ruff、basedpyright（0 error）、pytest 矩阵、导入分层/循环检查、裸参数/静默 except 棘轮、i18n 键一致、文档死链、存储三后端真机验证。
 - 默认分支 CI 须绿且阻断：branch protection 要求门禁必过、禁直推。
 
 ## 依赖
 
-- 运行依赖显式声明；适配器声明 `ErisPulse>=x,<3` 兼容区间。
+- 运行依赖显式声明；适配器框架为软依赖：`dependencies` 不声明 ErisPulse，运行时检测版本。
+- 适配器须声明 `min_sdk_version`（PEP 440 字符串字面量）：类属性或 `get_meta()` 返回值，`get_meta()` 优先（与运行时 resolver 口径一致）；地板值按实际使用的 SDK API 推断，不得高于运行环境 ErisPulse 版本。
+- `pyproject [tool.erispulse].min_sdk` 为市场侧镜像（可选）；存在时须与类声明一致。
 - 核心提交 `uv.lock`，CI 用 `uv sync --locked`。
 - 依赖更新由维护者裁定后手动提交。
 - 行为参数集中定义（核心进 `Core/constants.py`），不散落硬编码。
