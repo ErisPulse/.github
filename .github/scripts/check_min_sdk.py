@@ -89,6 +89,7 @@ def main() -> int:
             continue
         seen.add((module, cls))
         label = f"{reg_name} ({module}:{cls})"
+        err_count = len(errors)
         try:
             path, node = find_class(root, module, cls)
         except (FileNotFoundError, SyntaxError) as e:
@@ -108,7 +109,7 @@ def main() -> int:
             continue
         if declared > sdk_version:
             errors.append(
-                f"{label}: min_sdk_version {value} 高于当前 ErisPulse 正式版 {sdk_version}"
+                f"{label}: min_sdk_version {value} 高于当前环境 ErisPulse 版本 {sdk_version}"
             )
         if mirror is not None:
             try:
@@ -119,7 +120,8 @@ def main() -> int:
                     )
             except InvalidVersion:
                 errors.append(f"{label}: pyproject min_sdk '{mirror}' 不是合法 PEP440 版本")
-        print(f"ok: {label} min_sdk_version={value} ({where}) <= ErisPulse {sdk_version}")
+        if len(errors) == err_count:
+            print(f"ok: {label} min_sdk_version={value} ({where}) <= ErisPulse {sdk_version}")
     if errors:
         for msg in errors:
             print(f"::error::{msg}")
