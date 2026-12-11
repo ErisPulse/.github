@@ -43,19 +43,18 @@ jobs:
 
       - name: Install framework + adapter + test deps
         run: |
-          uv venv
           uv pip install ErisPulse pytest pytest-asyncio ruff build
           uv pip install -e .
 
       - name: Ruff
-        run: uv run ruff check .
+        run: uv run --no-sync ruff check .
 
       - name: Offline tests
         # 离线门禁：禁止真实网络/读用户 config；真机脚本隔离在 tests/manual 不被采集
-        run: uv run pytest ${{ inputs.test-path }} -q --import-mode=importlib -p no:cacheprovider
+        run: uv run --no-sync pytest ${{ inputs.test-path }} -q --import-mode=importlib -p no:cacheprovider
 
       - name: Build
-        run: uv run python -m build
+        run: uv run --no-sync python -m build
 
       - name: Upload dist
         uses: actions/upload-artifact@v4
