@@ -1,4 +1,4 @@
-name: Adapter CI (reusable)
+name: Adapter CI (reusable) / 适配器复用门禁
 
 # 组织级适配器复用门禁：lint + 离线测试 + 构建。
 # 各适配器仓在 .github/workflows/ci.yml 中调用：
@@ -45,6 +45,19 @@ jobs:
         run: |
           uv pip install ErisPulse pytest pytest-asyncio ruff build
           uv pip install -e .
+
+      - name: Checkout shared CI scripts
+        uses: actions/checkout@v4
+        with:
+          repository: ErisPulse/.github
+          ref: main
+          path: .shared-ci
+          sparse-checkout: .github/scripts
+
+      - name: Min SDK lint / 最低 SDK 声明检查
+        run: |
+          uv run --no-sync python .shared-ci/.github/scripts/check_min_sdk.py .
+          rm -rf .shared-ci
 
       - name: Ruff
         run: uv run --no-sync ruff check .
