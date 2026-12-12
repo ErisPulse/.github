@@ -6,7 +6,7 @@
 
 - 适配器包名 = 项目名去 `ErisPulse-` 前缀；骨架 `<Platform>Adapter/{__init__.py, Core.py, Converter.py}`。
 - 模块骨架 `<Name>/{__init__.py, Core.py}`，`BaseModule` 子类。
-- 适配器 entry-point 组 `erispulse.adapter`，模块 `erispulse.module`，驱动后端 `erispulse.driver.<类目>`。
+- 适配器 entry-point 组 `erispulse.adapter`，模块 `erispulse.module`，驱动后端 `erispulse.driver.<类目>`（旧组 `erispulse.storage.backends` 兼容），CLI 命令 `erispulse.cli.commands`。
 - 注册名（平台标识）与包名解耦；改包名保留旧名 re-export 垫片一个过渡版本。
 - 唯一测试目录 `tests/`；真机/手工脚本入 `tests/manual/`（conftest `collect_ignore`）。
 
@@ -34,15 +34,15 @@
 
 - 测试离线：禁真实网络、禁读用户 config、禁硬编码真实群号/用户 ID/凭据。
 - 修 bug 先有红测试；异常路径与正常路径同等对待。
-- 每个活跃仓库须有 lint + test + build 门禁；适配器复用 `.github/workflows/adapter-ci.yml`（含 MIN_SDK 声明检查 `.github/scripts/check_min_sdk.py`）。
+- 每个活跃仓库须有 lint + test + build 门禁；适配器复用 `.github/workflows/adapter-ci.yml`（含 MIN_SDK 声明检查）；模块/驱动/CLI 在各自现有 CI lint job 内加 step 调用 `.github/scripts/check_min_sdk.py`（覆盖四类入口点组，job 名不得改）。
 - 核心门禁：ruff、basedpyright（0 error）、pytest 矩阵、导入分层/循环检查、裸参数/静默 except 棘轮、i18n 键一致、文档死链、存储三后端真机验证。
 - 默认分支 CI 须绿且阻断：branch protection 要求门禁必过、禁直推。
 
 ## 依赖
 
-- 运行依赖显式声明；适配器框架为软依赖：`dependencies` 不声明 ErisPulse，运行时检测版本。
-- 适配器须声明 `min_sdk_version`（PEP 440 字符串字面量）：类属性或 `get_meta()` 返回值，`get_meta()` 优先（与运行时 resolver 口径一致）；地板值按实际使用的 SDK API 推断，不得高于运行环境 ErisPulse 版本。
-- `pyproject [tool.erispulse].min_sdk` 为市场侧镜像（可选）；存在时须与类声明一致。
+- 运行依赖显式声明；适配器/模块/CLI 框架为软依赖：`dependencies` 不声明 ErisPulse，运行时检测版本；驱动包硬依赖 ErisPulse（后端由框架加载，框架必在）。
+- 四类组件（适配器/模块/驱动/CLI 命令）须声明 `min_sdk_version`（PEP 440 字符串字面量）：模块在 `get_meta()` 返回值（`ModuleMeta`/dict），适配器/驱动/CLI 命令在类属性；`get_meta()` 优先于类属性（与运行时 resolver 口径一致）；地板值按实际使用的 SDK API 推断，不得高于运行环境 ErisPulse 版本。
+- `pyproject [tool.erispulse].min_sdk` 为市场侧镜像（可选）；存在时须与组件声明一致。
 - 核心提交 `uv.lock`，CI 用 `uv sync --locked`。
 - 依赖更新由维护者裁定后手动提交。
 - 行为参数集中定义（核心进 `Core/constants.py`），不散落硬编码。
